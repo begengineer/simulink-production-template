@@ -1,9 +1,8 @@
-% 最初に 1 回だけ実行し、MATLAB プロジェクトを作成する
+% MATLAB プロジェクトを作成する (このリポジトリでは実行済み)
 root = string(fileparts(fileparts(mfilename("fullpath"))));
 assert(isempty(dir(fullfile(root, "*.prj"))), "プロジェクトは作成済みです。");
 
-proj = matlab.project.createProject(root);
-proj.Name = "SimulinkProduction";
+proj = matlab.project.createProject(Name="SimulinkProduction", Folder=root);
 
 folders = ["requirements" "models/top" "models/components" ...
     "libraries" "data" "tests" "config" "scripts"];
