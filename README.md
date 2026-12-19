@@ -31,7 +31,7 @@
 2. MATLAB で `SimulinkProduction.prj` を開く (プロジェクトは作成済み)。
 3. Simulink Check を使う場合は、モデルアドバイザーの設定を `config/modelAdvisor.json` に保存する (MAB/JMAAB と社内ルール)。
 4. `MATLAB_RELEASE` に使用するリリースを 1 行で記入する (現在: `R2026b`)。
-5. Actions の画面から CI を手動実行し、合格したら `ci.yml` に `pull_request` を追加する。リリース用のコード生成には、バッチライセンストークンを Secret `MLM_LICENSE_TOKEN` に登録する。
+5. CI は PR の作成・更新時と main への反映時に自動で動く。リリース用のコード生成には、バッチライセンストークンを Secret `MLM_LICENSE_TOKEN` に登録する。
 6. GitHub の設定で main を保護する ([CONTRIBUTING.md](CONTRIBUTING.md) を参照)。
 
 > **注意**: 公開リポジトリに自分の PC を self-hosted runner として登録しない。第三者の PR のコードが実行されるおそれがある。

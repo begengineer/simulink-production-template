@@ -1,7 +1,9 @@
 name: CI
 
-# モデルとプロジェクトを登録して合格を確認したら、pull_request を追加する
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: MATLAB のリリースを読み込む
         id: release
@@ -35,7 +37,7 @@ jobs:
 
       - name: 結果を保存
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: verification-${{ github.sha }}
           path: results/
