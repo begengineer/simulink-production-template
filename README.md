@@ -65,3 +65,7 @@ buildtool codegen   % コード生成
 | 定数と共通設定 | `data/control_params.sldd` |
 | 単体テスト | `tests/tPiController.m` (要件IDをタグに設定) |
 | 要件とテストの対応確認 | `tests/tTraceability.m` |
+
+## ライセンス
+
+[MIT License](LICENSE)
