@@ -1,0 +1,62 @@
+name: Release baseline
+
+# 実行時に、対象の v* タグを選ぶ
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      # コード生成製品に必要なバッチライセンストークン
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: MATLAB のリリースを読み込む
+        id: release
+        run: echo "name=$(tr -d '[:space:]' < MATLAB_RELEASE)" >> "$GITHUB_OUTPUT"
+
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: ${{ steps.release.outputs.name }}
+          products: Simulink Simulink_Check Simulink_Test MATLAB_Coder Simulink_Coder Embedded_Coder
+
+      - name: チェック、テスト、コード生成、環境の記録
+        uses: matlab-actions/run-build@v3
+        with:
+          tasks: check test codegen manifest
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baseline
+          path: |
+            results/
+            work/codegen/
+          if-no-files-found: error
+
+  draft-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: baseline
+          path: baseline
+
+      - name: 下書きのリリースを作成
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          (cd baseline && zip -r "../baseline-${TAG}.zip" .)
+          sha256sum "baseline-${TAG}.zip" > "baseline-${TAG}.zip.sha256"
+          gh release create "$TAG" "baseline-${TAG}.zip" "baseline-${TAG}.zip.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes

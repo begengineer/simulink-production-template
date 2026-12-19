@@ -1,0 +1,48 @@
+# Simulink 量産開発テンプレート
+
+モデルを「設計書 兼 ソースコードの元」として扱い、要件・モデル・生成コード・テスト結果の対応を、後から証明・再現できるようにするためのリポジトリです。
+
+## 原則
+
+1. **モデルが正**: 生成コードは手修正しない。直すときはモデルを直す。
+2. **部品単位で分割**: 1モデル1担当を基本とし、`.slx` の並行編集を避ける。
+3. **要件まで辿れる**: すべての変更を Issue と要件IDに紐付ける。
+4. **main は常にリリース可能**: 変更は PR 経由のみ。レビューと CI の合格を必須とする。
+5. **リリースは再現できる**: タグごとに、ソース、ツールの版、生成コード、検証結果を固定する。
+6. **派生をコピーで作らない**: 差分はバリアントと適合定数で吸収する。
+
+## フォルダー構成
+
+| パス | 内容 |
+|---|---|
+| `requirements/` | 要件 (`.slreqx`)、外部要件ツールへのリンク |
+| `models/top/` | コード生成の対象となる最上位モデル |
+| `models/components/` | 参照モデル |
+| `libraries/` | 共通ブロックのライブラリ |
+| `data/` | データディクショナリ (`.sldd`)、共通のコンフィギュレーション設定 |
+| `tests/` | テスト (`.mldatx`、`.m`)、期待値 |
+| `config/` | モデルアドバイザーの設定 |
+| `scripts/` | プロジェクト作成などのスクリプト |
+| `work/`、`results/` | キャッシュ、生成コード、検証結果 (Git 管理外) |
+
+## 初期設定
+
+1. `.github/CODEOWNERS` の 担当者を確認する (組織で使う場合はチーム名に変更)。
+2. MATLAB で `scripts/setupProject.m` を 1 回実行し、できた `.prj` と `resources/` をコミットする。
+3. モデルアドバイザーの設定を `config/modelAdvisor.json` に保存する (MAB/JMAAB と社内ルール)。
+4. `MATLAB_RELEASE` に使用するリリースを 1 行で記入する (現在: `R2026b`)。
+5. Actions の画面から CI を手動実行し、合格したら `ci.yml` に `pull_request` を追加する。リリース用のコード生成には、バッチライセンストークンを Secret `MLM_LICENSE_TOKEN` に登録する。
+6. GitHub の設定で main を保護する ([CONTRIBUTING.md](CONTRIBUTING.md) を参照)。
+
+> **注意**: 公開リポジトリに自分の PC を self-hosted runner として登録しない。第三者の PR のコードが実行されるおそれがある。
+> 実際の製品のモデルや要件は、公開リポジトリに置かない。
+
+## ローカルでの実行
+
+```matlab
+buildtool check     % ガイドラインチェック
+buildtool test      % テスト
+buildtool codegen   % コード生成
+```
+
+必要な製品: Simulink、Simulink Check (check)、Simulink Test (`.mldatx` のテスト)、Embedded Coder (codegen)

@@ -1,0 +1,41 @@
+name: 変更要求・不具合
+description: モデル、データ、要件の変更を起票する
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 種別
+      options:
+        - 機能変更
+        - 不具合
+        - 適合定数の変更
+        - ツール・環境の変更
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: 要件ID
+      description: 該当する要件がない場合は、その理由
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 内容と背景
+      description: 不具合の場合は、発生した版、再現手順、期待する動作も記入
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 影響範囲
+      description: モデル、インターフェース、派生車種、安全要求への影響
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 完了条件
+    validations:
+      required: true

@@ -1,0 +1,42 @@
+name: CI
+
+# モデルとプロジェクトを登録して合格を確認したら、pull_request を追加する
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    # 公開リポジトリでは self-hosted runner を使わない
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: MATLAB のリリースを読み込む
+        id: release
+        run: echo "name=$(tr -d '[:space:]' < MATLAB_RELEASE)" >> "$GITHUB_OUTPUT"
+
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: ${{ steps.release.outputs.name }}
+          products: Simulink Simulink_Check Simulink_Test
+
+      - name: チェックとテスト
+        uses: matlab-actions/run-build@v3
+        with:
+          tasks: check test
+
+      - name: 結果を保存
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-${{ github.sha }}
+          path: results/
+          if-no-files-found: warn

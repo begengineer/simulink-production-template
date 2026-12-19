@@ -1,0 +1,10 @@
+# 組織で使う場合は @組織名/チーム名 に変更してください。下の行ほど優先されます。
+*                    @begengineer
+/requirements/       @begengineer
+/libraries/          @begengineer
+/data/               @begengineer
+/config/             @begengineer
+/.github/            @begengineer
+
+# 部品ごとの担当の例
+# /models/components/swc_a/  @begengineer

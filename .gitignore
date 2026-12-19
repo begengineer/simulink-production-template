@@ -1,0 +1,23 @@
+# 作業用・生成物
+/work/
+/results/
+slprj/
+*_ert_rtw/
+*_grt_rtw/
+*.slxc
+*.mex*
+
+# 自動保存・バックアップ
+*.asv
+*.m~
+*.autosave
+*.slx.r20*
+*.mdl.r20*
+*.slx.original
+
+# buildtool のキャッシュ
+.buildtool/
+
+# OS
+.DS_Store
+Thumbs.db

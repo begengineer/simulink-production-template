@@ -1,0 +1,18 @@
+* text=auto
+
+# バイナリ扱いにして、自動マージと改行変換による破損を防ぐ
+*.slx    binary
+*.mdl    binary
+*.sldd   binary
+*.slreqx binary
+*.slmx   binary
+*.mldatx binary
+*.mat    binary
+*.mlx    binary
+*.mlapp  binary
+*.sfx    binary
+*.p      binary
+*.mex*   binary
+*.xlsx   binary
+*.docx   binary
+*.pdf    binary
