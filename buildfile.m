@@ -5,21 +5,36 @@ plan.DefaultTasks = ["check" "test"];
 end
 
 function checkTask(context)
-% モデルアドバイザーでガイドラインを確認する
+% モデルの基本ルールと、モデリングガイドラインを確認する
 root = prepare(context);
 models = findModels(fullfile(root, "models"));
 if isempty(models)
     disp("モデルがないため、チェックを省略します。");
     return
 end
-config = fullfile(root, "config", "modelAdvisor.json");
-assert(isfile(config), "config/modelAdvisor.json がありません。");
-
 names = cell(1, numel(models));
 for k = 1:numel(models)
     load_system(models(k));
     [~, name] = fileparts(models(k));
     names{k} = char(name);
+    assert(~isempty(get_param(name, "DataDictionary")), ...
+        "%s: データディクショナリを使用していません。", name);
+    assert(isa(getActiveConfigSet(name), "Simulink.ConfigSetRef"), ...
+        "%s: 共通のコンフィギュレーション設定を参照していません。", name);
+    set_param(name, "SimulationCommand", "update");
+    fprintf("基本チェック合格: %s\n", name);
+end
+
+% ガイドラインの確認には Simulink Check と設定ファイルが必要
+config = fullfile(root, "config", "modelAdvisor.json");
+if ~license("test", "SL_Verification_Validation") || ~isfile(config)
+    message = "ガイドラインチェックは未実施です (Simulink Check または config/modelAdvisor.json がありません)。";
+    if getenv("GITHUB_ACTIONS") == "true"
+        fprintf("::warning::%s\n", message);
+    else
+        fprintf("注意: %s\n", message);
+    end
+    return
 end
 results = ModelAdvisor.run(names, 'Configuration', char(config));
 failed = cellfun(@(r) r.numFail > 0, results);

@@ -15,7 +15,7 @@
 
 | パス | 内容 |
 |---|---|
-| `requirements/` | 要件 (`.slreqx`)、外部要件ツールへのリンク |
+| `requirements/` | 要件 (サンプルは Markdown。Requirements Toolbox があれば `.slreqx`) |
 | `models/top/` | コード生成の対象となる最上位モデル |
 | `models/components/` | 参照モデル |
 | `libraries/` | 共通ブロックのライブラリ |
@@ -28,8 +28,8 @@
 ## 初期設定
 
 1. `.github/CODEOWNERS` の 担当者を確認する (組織で使う場合はチーム名に変更)。
-2. MATLAB で `scripts/setupProject.m` を 1 回実行し、できた `.prj` と `resources/` をコミットする。
-3. モデルアドバイザーの設定を `config/modelAdvisor.json` に保存する (MAB/JMAAB と社内ルール)。
+2. MATLAB で `SimulinkProduction.prj` を開く (プロジェクトは作成済み)。
+3. Simulink Check を使う場合は、モデルアドバイザーの設定を `config/modelAdvisor.json` に保存する (MAB/JMAAB と社内ルール)。
 4. `MATLAB_RELEASE` に使用するリリースを 1 行で記入する (現在: `R2026b`)。
 5. Actions の画面から CI を手動実行し、合格したら `ci.yml` に `pull_request` を追加する。リリース用のコード生成には、バッチライセンストークンを Secret `MLM_LICENSE_TOKEN` に登録する。
 6. GitHub の設定で main を保護する ([CONTRIBUTING.md](CONTRIBUTING.md) を参照)。
@@ -45,4 +45,23 @@ buildtool test      % テスト
 buildtool codegen   % コード生成
 ```
 
-必要な製品: Simulink、Simulink Check (check)、Simulink Test (`.mldatx` のテスト)、Embedded Coder (codegen)
+必要な製品:
+
+| タスク | 製品 |
+|---|---|
+| `check` | Simulink。ガイドラインチェックには Simulink Check と設定ファイルも必要で、ない場合は「未実施」と表示する |
+| `test` | Simulink (`.mldatx` のテストを追加する場合は Simulink Test) |
+| `codegen` | コード生成製品 (Embedded Coder など) |
+
+## サンプル: 速度 PI 制御
+
+![PI 制御モデル](docs/pi_controller.png)
+
+| 対象 | ファイル |
+|---|---|
+| 要件 | `requirements/requirements.md` |
+| 部品モデル | `models/components/pi_controller.slx` |
+| 最上位モデル | `models/top/speed_control_top.slx` |
+| 定数と共通設定 | `data/control_params.sldd` |
+| 単体テスト | `tests/tPiController.m` (要件IDをタグに設定) |
+| 要件とテストの対応確認 | `tests/tTraceability.m` |
